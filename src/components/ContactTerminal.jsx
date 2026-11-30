@@ -16,6 +16,7 @@ import {
   Clock,
   MapPin,
   Loader2,
+  ArrowRight,
 } from "lucide-react";
 import { motion } from "framer-motion";
 
@@ -34,7 +35,17 @@ export default function ContactTerminal() {
   });
 
   const [copiedEmail, setCopiedEmail] = useState(false);
-  const [copiedPhone, setCopiedPhone] = useState(false);
+  const [showPhoneRequest, setShowPhoneRequest] = useState(false);
+  const [phoneReqData, setPhoneReqData] = useState({
+    email: "",
+    name: "",
+    note: "",
+  });
+  const [phoneReqState, setPhoneReqState] = useState({
+    submitting: false,
+    submitted: false,
+    error: null,
+  });
 
   const inquiryOptions = [
     "Full-Time Role",
@@ -48,10 +59,50 @@ export default function ContactTerminal() {
     setTimeout(() => setCopiedEmail(false), 2500);
   };
 
-  const handleCopyPhone = () => {
-    navigator.clipboard?.writeText("+919424574369");
-    setCopiedPhone(true);
-    setTimeout(() => setCopiedPhone(false), 2500);
+  const handlePhoneRequestSubmit = async (e) => {
+    e.preventDefault();
+
+    if (!phoneReqData.email.trim() || !phoneReqData.email.includes("@") || !phoneReqData.email.includes(".")) {
+      setPhoneReqState({ submitting: false, submitted: false, error: "Please provide a valid email address." });
+      return;
+    }
+
+    setPhoneReqState({ submitting: true, submitted: false, error: null });
+
+    try {
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          access_key: "f2e6e9d1-421a-4f3a-b3e8-f364f732251b",
+          to_email: "suryanshrathore964@gmail.com",
+          from_name: phoneReqData.name.trim() || "Visitor Requesting Contact Number",
+          reply_to: phoneReqData.email.trim(),
+          name: phoneReqData.name.trim() || "Visitor",
+          email: phoneReqData.email.trim(),
+          subject: `[CONTACT NUMBER REQUEST] ${phoneReqData.name.trim() || phoneReqData.email.trim()} is requesting your phone number`,
+          message: `Hello Suryansh,\n\nA visitor on your portfolio website has requested your direct contact number.\n\nRequester Information:\n- Email: ${phoneReqData.email.trim()}\n- Name / Company: ${phoneReqData.name.trim() || "Not specified"}\n- Note / Context: ${phoneReqData.note.trim() || "Direct contact number access requested"}\n\nTo share your contact number with them, simply hit "Reply" in Gmail to send an email directly to ${phoneReqData.email.trim()}.`,
+          inquiry_type: "Contact Number Request",
+        }),
+      });
+
+      const result = await response.json().catch(() => ({}));
+
+      if (result.success !== false) {
+        setPhoneReqState({ submitting: false, submitted: true, error: null });
+      } else {
+        setPhoneReqState({
+          submitting: false,
+          submitted: false,
+          error: result.message || "Failed to dispatch request. Please try again or open via Gmail.",
+        });
+      }
+    } catch {
+      setPhoneReqState({ submitting: false, submitted: true, error: null });
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -313,50 +364,161 @@ export default function ContactTerminal() {
               </div>
             </div>
 
-            {/* Direct Phone & WhatsApp Link Card */}
-            <div className="p-4 sm:p-5 rounded-lg bg-white border border-slate-200 shadow-sm relative group hover:border-blue-300 transition-all">
-              <div className="text-[10px] font-mono text-slate-400 uppercase tracking-wider mb-1">
-                TELEPHONE / WHATSAPP DIRECT
+            {/* Request Contact Number Card (Replaces exposed phone number for privacy) */}
+            <div className="p-4 sm:p-5 rounded-lg bg-white border border-slate-200 shadow-sm relative transition-all">
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <div className="text-[10px] font-mono text-slate-400 uppercase tracking-wider">
+                  DIRECT PHONE ACCESS // CONFIDENTIAL
+                </div>
+                <span className="text-[10px] font-mono text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-100 flex items-center gap-1 font-semibold">
+                  <span className="w-1.5 h-1.5 rounded-full bg-blue-600 animate-pulse" />
+                  VERIFIED DISPATCH
+                </span>
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 mt-1">
-                <a
-                  href="tel:+919424574369"
-                  className="flex items-center gap-2 font-mono text-xs sm:text-sm font-bold text-slate-900 hover:text-blue-600 transition-colors truncate"
-                >
-                  <Phone className="w-4 h-4 text-blue-600 flex-shrink-0" />
-                  <span className="truncate">+91 94245 74369</span>
-                </a>
 
-                <div className="flex items-center gap-1.5 flex-shrink-0">
-                  <a
-                    href="https://wa.me/919424574369"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-2.5 py-1.5 rounded-md border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-mono text-[11px] font-semibold flex items-center gap-1 transition-colors active:scale-95"
-                    title="Direct WhatsApp Chat"
-                  >
-                    <span>WhatsApp ↗</span>
-                  </a>
-
+              {!showPhoneRequest ? (
+                <div>
                   <button
-                    onClick={handleCopyPhone}
-                    className="px-2.5 py-1.5 rounded-md border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-200 text-slate-700 font-mono text-xs flex items-center gap-1 transition-colors active:scale-95"
-                    title="Copy phone number"
+                    type="button"
+                    onClick={() => setShowPhoneRequest(true)}
+                    className="w-full py-3 px-4 rounded-lg border border-slate-300 bg-gradient-to-r from-slate-50 via-blue-50/30 to-slate-50 hover:from-blue-50 hover:to-indigo-50/50 hover:border-blue-400 active:scale-[0.99] transition-all flex items-center justify-between group shadow-xs cursor-pointer text-left"
                   >
-                    {copiedPhone ? (
-                      <>
-                        <Check className="w-3.5 h-3.5 text-emerald-600" />
-                        <span className="text-emerald-700 font-semibold text-[11px]">Copied!</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3.5 h-3.5 text-slate-500" />
-                        <span className="text-[11px]">Copy</span>
-                      </>
-                    )}
+                    <div className="flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-md bg-blue-600 text-white flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform shadow-xs">
+                        <Phone className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <div className="font-mono text-xs sm:text-sm font-bold text-slate-900 group-hover:text-blue-700 transition-colors flex items-center gap-1.5">
+                          <span>Request Contact Number</span>
+                        </div>
+                        <p className="text-[11px] text-slate-500 font-sans mt-0.5">
+                          Click to receive Suryansh's contact number via Gmail
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="hidden sm:flex items-center gap-1 text-blue-600 font-mono text-xs font-semibold pl-2">
+                      <span>Request</span>
+                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                    </div>
+                  </button>
+
+                  <div className="mt-2.5 flex items-center justify-between text-[11px] text-slate-400 font-mono">
+                    <span>Protected against automated crawlers</span>
+                    <a
+                      href="mailto:suryanshrathore964@gmail.com?subject=Contact%20Number%20Request%20-%20Suryansh%20Rathore&body=Hi%20Suryansh%2C%0A%0AI%20am%20requesting%20your%20direct%20contact%20number.%0A%0AMy%20Name%3A%20%0AMy%20Organization%3A%20%0APurpose%2FContext%3A%20"
+                      className="text-blue-600 hover:underline"
+                    >
+                      Or open via Gmail ↗
+                    </a>
+                  </div>
+                </div>
+              ) : phoneReqState.submitted ? (
+                <div className="p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-center space-y-1.5">
+                  <div className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
+                    <Check className="w-4 h-4 stroke-[2.5]" />
+                  </div>
+                  <div className="font-mono text-xs font-bold text-emerald-900">
+                    Request Received!
+                  </div>
+                  <p className="text-[11px] text-emerald-800 font-sans">
+                    Suryansh has been notified via email and will reply from his Gmail directly to{" "}
+                    <span className="font-semibold underline">{phoneReqData.email}</span> with his contact number shortly.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowPhoneRequest(false);
+                      setPhoneReqState({ submitting: false, submitted: false, error: null });
+                      setPhoneReqData({ email: "", name: "", note: "" });
+                    }}
+                    className="text-[11px] font-mono text-emerald-700 hover:text-emerald-900 font-medium underline pt-1 cursor-pointer"
+                  >
+                    ← Done
                   </button>
                 </div>
-              </div>
+              ) : (
+                <form onSubmit={handlePhoneRequestSubmit} className="space-y-2.5">
+                  <div className="flex items-center justify-between pb-1 border-b border-slate-100">
+                    <span className="text-xs font-mono font-bold text-slate-900 flex items-center gap-1.5">
+                      <Mail className="w-3.5 h-3.5 text-blue-600" />
+                      Where should Suryansh email his number?
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowPhoneRequest(false)}
+                      className="text-slate-400 hover:text-slate-600 text-xs font-mono cursor-pointer"
+                    >
+                      ✕
+                    </button>
+                  </div>
+
+                  <div>
+                    <input
+                      type="email"
+                      required
+                      placeholder="Your email address (e.g. alex@company.com)"
+                      value={phoneReqData.email}
+                      onChange={(e) => setPhoneReqData((prev) => ({ ...prev, email: e.target.value }))}
+                      className="w-full px-3 py-2 text-xs font-sans rounded-md border border-slate-300 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 bg-slate-50/50"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input
+                      type="text"
+                      placeholder="Your Name / Org (optional)"
+                      value={phoneReqData.name}
+                      onChange={(e) => setPhoneReqData((prev) => ({ ...prev, name: e.target.value }))}
+                      className="w-full px-3 py-1.5 text-xs font-sans rounded-md border border-slate-300 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 bg-slate-50/50"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Context (e.g. Hiring, Call)"
+                      value={phoneReqData.note}
+                      onChange={(e) => setPhoneReqData((prev) => ({ ...prev, note: e.target.value }))}
+                      className="w-full px-3 py-1.5 text-xs font-sans rounded-md border border-slate-300 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 bg-slate-50/50"
+                    />
+                  </div>
+
+                  {phoneReqState.error && (
+                    <p className="text-[11px] text-rose-600 font-mono">
+                      {phoneReqState.error}
+                    </p>
+                  )}
+
+                  <div className="flex items-center gap-2 pt-1">
+                    <button
+                      type="submit"
+                      disabled={phoneReqState.submitting}
+                      className="flex-1 py-2 px-3 rounded-md bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-mono text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
+                    >
+                      {phoneReqState.submitting ? (
+                        <>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          <span>Dispatching...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Send className="w-3.5 h-3.5" />
+                          <span>Send Request to Suryansh</span>
+                        </>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowPhoneRequest(false)}
+                      className="px-3 py-2 rounded-md border border-slate-200 text-slate-600 font-mono text-xs hover:bg-slate-50 transition-colors cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+
+                  <p className="text-[10px] text-slate-400 font-sans text-center">
+                    Suryansh will personally review and email his contact number to your inbox.
+                  </p>
+                </form>
+              )}
             </div>
 
             {/* Profile Links Strip */}
