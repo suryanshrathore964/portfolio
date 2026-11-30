@@ -5,4 +5,4 @@ User-agent: *
 Allow: /
 
 # Sitemaps
-Sitemap: https://suryansh-portfolio.vercel.app/sitemap.xml
+Sitemap: https://portfolio-delta-ten-w1i4vztc6f.vercel.app/sitemap.xml

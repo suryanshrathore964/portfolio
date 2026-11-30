@@ -1,6 +1,6 @@
 export default function sitemap() {
   const baseUrl =
-    process.env.NEXT_PUBLIC_SITE_URL || "https://suryansh-portfolio.vercel.app";
+    process.env.NEXT_PUBLIC_SITE_URL || "https://portfolio-delta-ten-w1i4vztc6f.vercel.app";
 
   return [
     {
