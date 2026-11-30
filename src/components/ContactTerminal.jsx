@@ -581,7 +581,7 @@ export default function ContactTerminal() {
                 className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg bg-slate-900 text-white font-mono text-xs font-semibold hover:bg-blue-600 active:bg-blue-700 transition-colors mt-2"
               >
                 <FileText className="w-3.5 h-3.5" />
-                <span>Open Full Resume (Google Drive) ↗</span>
+                <span>Open Full Resume (PDF) ↗</span>
               </a>
             </div>
 

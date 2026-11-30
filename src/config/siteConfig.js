@@ -16,8 +16,7 @@ export const siteConfig = {
       "Building high-throughput full stack applications, intelligent recommendation engines, and clinical healthcare AI systems.",
     extendedBio:
       "Full stack engineer and applied machine learning specialist bridging the gap between scalable distributed backends and production-grade inference pipelines. Experienced in designing low-latency REST APIs, predictive clinical classifiers, and modern reactive web architectures.",
-    resumeUrl:
-      "https://drive.google.com/file/d/12uuSlZn-4T4OG9XsZB2wYNXWzrBN0PNl/view?usp=sharing",
+    resumeUrl: "/resume.pdf",
   },
 
   contact: {
@@ -31,8 +30,7 @@ export const siteConfig = {
     linkedin: "https://www.linkedin.com/in/suryanshrathore964/",
     leetcode: "https://leetcode.com/u/Suryansh964/",
     x: "https://x.com/suryansh964",
-    resume:
-      "https://drive.google.com/file/d/12uuSlZn-4T4OG9XsZB2wYNXWzrBN0PNl/view?usp=sharing",
+    resume: "/resume.pdf",
   },
 
   navLinks: [
